@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Budget Book</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">₩</span><div><strong>Budget Book</strong><small>나의 오프라인 가계부</small></div></div>
+      <nav aria-label="주 메뉴">
+        <button class="nav-item active" data-view="ledger">▦ <span>가계부</span></button>
+        <button class="nav-item" data-view="calendar">▣ <span>달력</span></button>
+      </nav>
+      <div class="sidebar-footer"><span class="status-dot"></span> 이 기기에 자동 저장</div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div><p class="eyebrow">PERSONAL FINANCE</p><h1 id="view-title">가계부</h1></div>
+        <div class="toolbar">
+          <label class="month-picker"><span>조회 월</span><input id="month-filter" type="month"></label>
+          <button id="export-button" class="button secondary">CSV 내보내기</button>
+        </div>
+      </header>
+
+      <section id="ledger-view" class="view active">
+        <div class="summary-grid">
+          <article class="summary-card income"><span>이번 달 수입</span><strong id="income-total">0원</strong><small>선택한 달 기준</small></article>
+          <article class="summary-card expense"><span>이번 달 지출</span><strong id="expense-total">0원</strong><small>선택한 달 기준</small></article>
+          <article class="summary-card balance"><span>이번 달 잔액</span><strong id="balance-total">0원</strong><small>수입 − 지출</small></article>
+          <article class="summary-card budget"><span>월 지출 예산</span><strong id="budget-total">미설정</strong><div class="progress"><i id="budget-progress"></i></div><button id="budget-button" class="text-button">예산 설정</button></article>
+        </div>
+
+        <div class="content-grid">
+          <section class="panel entry-panel">
+            <div class="panel-heading"><div><p class="eyebrow">NEW ENTRY</p><h2 id="form-title">내역 추가</h2></div><button id="cancel-edit" class="text-button hidden">수정 취소</button></div>
+            <form id="transaction-form">
+              <div class="segmented" role="group" aria-label="내역 구분">
+                <input id="type-expense" name="type" type="radio" value="expense" checked><label for="type-expense">지출</label>
+                <input id="type-income" name="type" type="radio" value="income"><label for="type-income">수입</label>
+              </div>
+              <label>날짜<input id="entry-date" name="date" type="date" required></label>
+              <label>금액<div class="money-input"><input id="entry-amount" name="amount" inputmode="numeric" placeholder="0" required><span>원</span></div></label>
+              <label>분류<select id="entry-category" name="category" required></select></label>
+              <label>내용<input id="entry-description" name="description" maxlength="60" placeholder="예: 점심 식사" required></label>
+              <label>결제수단<select id="entry-payment" name="payment"><option>카드</option><option>현금</option><option>계좌이체</option><option>자동이체</option><option>기타</option></select></label>
+              <button class="button primary submit-button" type="submit"><span id="submit-label">내역 추가</span></button>
+            </form>
+          </section>
+
+          <section class="panel ledger-panel">
+            <div class="panel-heading ledger-heading"><div><p class="eyebrow">TRANSACTIONS</p><h2>사용 내역</h2></div><div class="filters"><input id="search-input" type="search" placeholder="내용 검색"><select id="category-filter"><option value="all">전체 분류</option></select></div></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>날짜</th><th>구분</th><th>분류</th><th>내용</th><th>결제수단</th><th class="number">금액</th><th><span class="sr-only">작업</span></th></tr></thead>
+                <tbody id="transaction-body"></tbody>
+                <tfoot><tr><td colspan="5"><strong>현재 목록 소계</strong><small id="subtotal-count">0건</small></td><td class="number"><strong id="subtotal-amount">0원</strong></td><td></td></tr></tfoot>
+              </table>
+              <div id="empty-state" class="empty-state hidden"><div>₩</div><strong>아직 기록이 없습니다</strong><p>왼쪽에서 첫 수입이나 지출을 추가해 보세요.</p></div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section id="calendar-view" class="view">
+        <section class="panel calendar-panel">
+          <div class="calendar-toolbar"><button id="prev-month" class="icon-button" aria-label="이전 달">‹</button><div><p class="eyebrow">MONTHLY CALENDAR</p><h2 id="calendar-title"></h2></div><button id="next-month" class="icon-button" aria-label="다음 달">›</button></div>
+          <div class="weekdays"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+          <div id="calendar-grid" class="calendar-grid"></div>
+          <div class="calendar-legend"><span><i class="legend-expense"></i>지출</span><span><i class="legend-income"></i>수입</span><span>날짜를 누르면 해당 날짜로 내역을 추가합니다.</span></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="budget-dialog">
+    <form method="dialog" id="budget-form"><div class="dialog-heading"><h2>월 지출 예산</h2><button value="cancel" class="icon-button" aria-label="닫기">×</button></div><p>한 달 동안 사용할 지출 목표를 입력하세요.</p><label>예산 금액<div class="money-input"><input id="budget-input" inputmode="numeric" required><span>원</span></div></label><div class="dialog-actions"><button value="cancel" class="button secondary">취소</button><button id="save-budget" value="default" class="button primary">저장</button></div></form>
+  </dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>
