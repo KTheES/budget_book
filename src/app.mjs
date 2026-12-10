@@ -1,4 +1,4 @@
-import { calculateSummary, calendarCells, filterTransactions, normalizeAmount, toDateString } from './lib.mjs';
+import { calculateDisplayedBalance, calculateSummary, calendarCells, filterTransactions, normalizeAmount, toDateString } from './lib.mjs';
 
 const expenseCategories = ['식비', '교통', '주거', '생활', '의료', '교육', '쇼핑', '여가', '경조사', '기타'];
 const incomeCategories = ['급여', '부수입', '용돈', '금융수입', '환급', '기타'];
@@ -44,10 +44,13 @@ async function persist(message) {
 function renderSummary() {
   const monthly = filterTransactions(state.transactions, { month: monthFilter.value });
   const summary = calculateSummary(monthly);
+  const displayedBalance = calculateDisplayedBalance(summary, state.monthlyBudget);
   $('#income-total').textContent = formatWon(summary.income);
   $('#expense-total').textContent = formatWon(summary.expense);
-  $('#balance-total').textContent = formatWon(summary.balance);
-  $('#balance-total').classList.toggle('negative', summary.balance < 0);
+  $('#balance-label').textContent = displayedBalance.mode === 'budget' ? '남은 예산' : '이번 달 잔액';
+  $('#balance-note').textContent = displayedBalance.mode === 'budget' ? '월 예산 − 지출' : '수입 − 지출';
+  $('#balance-total').textContent = formatWon(displayedBalance.value);
+  $('#balance-total').classList.toggle('negative', displayedBalance.value < 0);
   $('#budget-total').textContent = state.monthlyBudget ? formatWon(state.monthlyBudget) : '미설정';
   const percent = state.monthlyBudget ? Math.min((summary.expense / state.monthlyBudget) * 100, 100) : 0;
   $('#budget-progress').style.width = `${percent}%`;

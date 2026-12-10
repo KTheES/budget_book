@@ -27,6 +27,14 @@ export function calculateSummary(transactions) {
   }, { income: 0, expense: 0, balance: 0 });
 }
 
+export function calculateDisplayedBalance(summary, monthlyBudget) {
+  const budget = Number(monthlyBudget) || 0;
+  if (summary.income === 0 && budget > 0) {
+    return { value: budget - summary.expense, mode: 'budget' };
+  }
+  return { value: summary.balance, mode: 'income' };
+}
+
 export function calendarCells(year, monthIndex) {
   const firstDay = new Date(year, monthIndex, 1).getDay();
   const lastDate = new Date(year, monthIndex + 1, 0).getDate();

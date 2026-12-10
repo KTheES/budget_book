@@ -63,10 +63,10 @@ async function exportCsv(_event, transactions) {
 
 function createWindow() {
   const window = new BrowserWindow({
-    width: 1280,
-    height: 820,
-    minWidth: 980,
-    minHeight: 680,
+    width: 1180,
+    height: 760,
+    minWidth: 900,
+    minHeight: 620,
     title: 'Budget Book',
     backgroundColor: '#f4f6f8',
     webPreferences: {

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calculateSummary, calendarCells, filterTransactions, normalizeAmount, toDateString } from '../src/lib.mjs';
+import { calculateDisplayedBalance, calculateSummary, calendarCells, filterTransactions, normalizeAmount, toDateString } from '../src/lib.mjs';
 
 const rows = [
   { date: '2026-12-01', type: 'income', category: '급여', description: '월급', payment: '계좌이체', amount: 3000000 },
@@ -15,6 +15,11 @@ test('쉼표가 있는 금액을 정수로 변환한다', () => {
 
 test('수입, 지출, 잔액을 계산한다', () => {
   assert.deepEqual(calculateSummary(rows), { income: 3000000, expense: 21000, balance: 2979000 });
+});
+
+test('수입이 없으면 월 예산에서 지출을 차감해 표시한다', () => {
+  assert.deepEqual(calculateDisplayedBalance({ income: 0, expense: 11400, balance: -11400 }, 100000), { value: 88600, mode: 'budget' });
+  assert.deepEqual(calculateDisplayedBalance({ income: 200000, expense: 11400, balance: 188600 }, 100000), { value: 188600, mode: 'income' });
 });
 
 test('월과 검색어로 내역을 필터링한다', () => {
